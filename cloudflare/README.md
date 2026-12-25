@@ -2,34 +2,30 @@
 
 The public directory contains the V60 design prepared as static HTML, CSS, JavaScript and media. The existing application at the repository root is retained. This directory is the production source for the Cloudflare site.
 
-## Cloudflare Pages configuration
+## Cloudflare Workers Builds
 
-Import DRP347/deepak-singh-portfolio through Workers & Pages → Create application → Continue to Pages → Import an existing Git repository.
+In Workers & Pages, open the portfolio Worker and select Settings → Build. Connect the GitHub repository if necessary.
 
 | Setting | Value |
 | --- | --- |
-| Project name | deepak-portfolio, or another available name |
-| Production branch | cloudflare/portfolio-v60 |
-| Root directory | cloudflare |
-| Framework preset | None |
+| Repository | DRP347/deepak-singh-portfolio |
+| Production branch | `cloudflare/portfolio-v60` |
+| Root directory | `cloudflare` |
 | Build command | Leave empty |
-| Build output directory | public |
-| Environment variables | None required |
+| Deploy command | `npx wrangler deploy --assets ./public --name YOUR_WORKER_NAME` |
 
-Push future changes to this production branch to deploy them. For larger changes, open a branch and use its Cloudflare preview before merging into the production branch. Do not select the old root Vite application as the Cloudflare build output.
+Replace YOUR_WORKER_NAME with the exact Worker name from the dashboard. Start a production build from the latest commit on this branch. The repository root contains the older Vite app. A log showing vite build means the wrong project is being built.
+
+Verify the workers.dev homepage, /work/, /journal/, /about, /contact and /sitemap.xml. About should link to Rep. Future pushes to the configured production branch deploy automatically when the build trigger is enabled.
 
 ## Domain connection
 
-1. Add deepakkssingh.com as a website/zone in the same Cloudflare account. Use the Free plan if it meets the account's requirements.
-2. Review imported DNS against the current GoDaddy records. Preserve mail-related MX and TXT records. Do not copy the old GoDaddy NS/SOA as manually managed Cloudflare records.
-3. In GoDaddy, open the domain's Nameservers settings. Choose custom nameservers and enter the two exact names assigned by Cloudflare. Do not edit the locked NS rows shown in GoDaddy's DNS table. The registrar remains GoDaddy.
-4. Wait for the Cloudflare zone to become Active.
-5. In the Pages project's Custom domains, add deepakkssingh.com and www.deepakkssingh.com. Use this workflow before manually creating CNAMEs. Resolve conflicts with the imported parked apex A record and old www CNAME when Cloudflare prompts.
-6. Let Cloudflare provision the certificate and show both domains as Active. The repository redirects www to the apex. Verify the redirect preserves paths and query strings.
-7. In Cloudflare, enable Always Use HTTPS after certificate activation. If DNSSEC is enabled at GoDaddy, follow Cloudflare's migration procedure to remove the old DS before switching nameservers, then enable DNSSEC with the new Cloudflare DS after activation.
-8. Verify the apex, www redirect, HTTPS, deep project links, missing-page 404, robots.txt and sitemap.xml.
-
-No origin server or VPS is needed. Do not add an arbitrary A-record IP. For Pages at the apex, Cloudflare manages the flattened CNAME after custom-domain setup.
+1. Add deepakkssingh.com to the same Cloudflare account. Compare the imported DNS records with GoDaddy. Preserve mail and verification records, including _dmarc.
+2. If DNSSEC is enabled, follow [Cloudflare's migration instructions](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/) before changing nameservers.
+3. In GoDaddy's domain Nameservers settings enter the exact pair assigned by Cloudflare. Wait for Active status.
+4. In the portfolio Worker, use Settings → Domains & Routes → Add → Custom Domain for deepakkssingh.com and www.deepakkssingh.com. Resolve any conflicting imported parking records for these hosts in Cloudflare. Leave mail records alone.
+5. After certificate activation, enable Always Use HTTPS. In Cloudflare Rules, add a Single Redirect from `https://www.deepakkssingh.com/*` to `https://deepakkssingh.com/${1}` with status 301 and Preserve query string enabled. Workers static _redirects does not support domain-level redirects.
+6. Verify both hosts, HTTPS, a nested URL with a query string, 404 and sitemap.xml. Re-enable DNSSEC using the new Cloudflare DS if applicable.
 
 ## Editing
 
